@@ -1,0 +1,34 @@
+# ESP32 IoT & Hardware-in-the-Loop (HIL) QA Test Bench
+
+An end-to-end automated testing framework and telemetry simulator built on a **30-pin ESP32 microcontroller (MicroPython)**, **MQTT/HTTP**, **PySerial**, **Pytest**, and **Playwright**.
+
+This project demonstrates how to validate connected device ecosystems across every boundary—from physical sensor readings and UART serial logs to broker fault tolerance and real-time web dashboard UI updates—without relying solely on slow manual hardware testing.
+
+---
+
+## 🎯 Problem Statement & QA Motivation
+
+Testing connected healthcare or IoT web dashboards with physical hardware alone makes edge cases—such as critical threshold alerts, battery depletion, abrupt Wi-Fi drops, and corrupted telemetry frames—difficult to reproduce reliably.
+
+This test bench solves that bottleneck by pairing **programmable edge simulation on an ESP32** with **automated Pytest & Playwright verification**, enabling deterministic fault injection and full-stack observability.
+
+---
+
+## 🏗️ System Architecture
+
+```text
++-----------------------------------+       UART (USB / PySerial)       +-----------------------------------+
+|       ESP32 DevKit (30-Pin)       | --------------------------------> |        Pytest Test Runner         |
+|           (MicroPython)           |                                   |  - Serial Log & Boot Assertions   |
+|  - DHT11 Sensor / Synthetic Data  |                                   |  - MQTT Topic Subscriber          |
+|  - I2C SSD1306 OLED Status        |                                   |  - Playwright Browser UI Checks   |
+|  - Fault & Disconnect Injection   |                                   +-----------------------------------+
++-----------------------------------+                                                     |
+                 |                                                                        |
+                 | Wi-Fi (MQTT QoS 1 / LWT / HTTP POST)                                   | Assertions
+                 v                                                                        v
++-----------------------------------+       WebSocket / REST API        +-----------------------------------+
+|       Local MQTT Broker           | --------------------------------> |      Monitoring Web Dashboard     |
+|       (Eclipse Mosquitto)         |                                   |  - Live Readings & Alert Badges   |
+|  - Broker Routing & Retained Msg  |                                   |  - Online / Stale Device Status   |
++-----------------------------------+                                   +-----------------------------------+
